@@ -158,6 +158,8 @@ async function callMcp(method, params) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json, text/event-stream",
+        // Lets the gateway label this traffic as "healthcheck" in Matomo.
+        "User-Agent": "FIDES-Health-Check/1.0",
       },
       body: JSON.stringify({
         jsonrpc: "2.0",

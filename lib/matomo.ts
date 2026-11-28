@@ -22,7 +22,11 @@
  *   MATOMO_URL       e.g. https://fidescommunity.matomo.cloud
  *   MATOMO_SITE_ID   e.g. 1
  *   MATOMO_ENABLED   set to "0" to disable entirely
- *   MATOMO_CLIENT_DIMENSION_ID  optional Custom Dimension id for the client label
+ *   MATOMO_DIM_CLIENT_FAMILY / MATOMO_DIM_CLIENT_VERSION /
+ *   MATOMO_DIM_TRAFFIC_PURPOSE / MATOMO_DIM_RESULT
+ *                    optional ids of action-scoped Custom Dimensions (as created
+ *                    in Matomo). Unset => that dimension is not sent.
+ *   MATOMO_CLIENT_DIMENSION_ID  legacy alias for MATOMO_DIM_CLIENT_FAMILY
  */
 
 import { waitUntil } from "@vercel/functions";
@@ -53,6 +57,34 @@ export interface MatomoEvent {
   url?: string;
   /** Coarse client label to attach as a Custom Dimension when configured. */
   client?: string;
+  /**
+   * Optional action-scoped Custom Dimensions. Each key maps to an env var that
+   * holds the real Matomo dimension id; keys whose env var is unset/invalid are
+   * silently dropped, so tracking keeps working without any dimension setup.
+   */
+  dimensions?: Partial<Record<MatomoDimensionKey, string>>;
+}
+
+export type MatomoDimensionKey =
+  | "client_family"
+  | "client_version"
+  | "traffic_purpose"
+  | "result";
+
+/** Env var holding the Matomo dimension id for each logical dimension. */
+export const MATOMO_DIMENSION_ENV: Record<MatomoDimensionKey, string> = {
+  client_family: "MATOMO_DIM_CLIENT_FAMILY",
+  client_version: "MATOMO_DIM_CLIENT_VERSION",
+  traffic_purpose: "MATOMO_DIM_TRAFFIC_PURPOSE",
+  result: "MATOMO_DIM_RESULT",
+};
+
+function dimensionId(key: MatomoDimensionKey): string | null {
+  let id = process.env[MATOMO_DIMENSION_ENV[key]];
+  // Backwards compatibility: the legacy single-dimension variable carries the
+  // client family label.
+  if (!id && key === "client_family") id = process.env.MATOMO_CLIENT_DIMENSION_ID;
+  return id && /^\d+$/.test(id.trim()) ? id.trim() : null;
 }
 
 /** Schedule a best-effort tracking request; never throws. */
@@ -78,9 +110,12 @@ export function trackEvent(ev: MatomoEvent): void {
   // action URL so reports have context without leaking parameters.
   params.set("url", ev.url || "https://api.fides.community/");
 
-  const dimId = process.env.MATOMO_CLIENT_DIMENSION_ID;
-  if (ev.client && dimId && /^\d+$/.test(dimId)) {
-    params.set(`dimension${dimId}`, ev.client);
+  const dims: Partial<Record<MatomoDimensionKey, string>> = { ...(ev.dimensions ?? {}) };
+  if (ev.client && !dims.client_family) dims.client_family = ev.client;
+  for (const key of Object.keys(MATOMO_DIMENSION_ENV) as MatomoDimensionKey[]) {
+    const value = dims[key];
+    const id = dimensionId(key);
+    if (value && id) params.set(`dimension${id}`, value);
   }
 
   const endpoint = `${cfg.url}/matomo.php?${params.toString()}`;
