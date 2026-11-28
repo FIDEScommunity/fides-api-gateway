@@ -3,8 +3,9 @@
  * See docs/MCP-IMPLEMENTATION-PLAN.md.
  */
 
-import type { ToolServer } from "./catalogClient";
+import { type ToolServer, originFor, CATALOGS } from "./catalogClient";
 import { registerWalletTools } from "./walletTools";
+import { registerConnectorTools } from "./connectorTools";
 import { registerCredentialTools } from "./credentialTools";
 import { registerOrganizationTools } from "./organizationTools";
 import { registerIssuerTools } from "./issuerTools";
@@ -17,6 +18,10 @@ import { isSiteContentEnabled, registerSiteTools } from "./siteTools";
 export function registerAllTools(server: ToolServer): void {
   // Catalog-specific tools (rich, typed filters).
   registerWalletTools(server);
+  // Dark until the Explorer page exists and the origin env is set.
+  if (originFor(CATALOGS.connector.originEnv)) {
+    registerConnectorTools(server);
+  }
   registerCredentialTools(server);
   registerOrganizationTools(server);
   registerIssuerTools(server);

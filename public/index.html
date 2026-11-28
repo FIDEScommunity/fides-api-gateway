@@ -218,6 +218,17 @@
             <li><a href="/swagger-usecase.html">Swagger UI</a></li>
           </ul>
         </article>
+        <article class="catalog-card">
+          <h3>Wallet connectors</h3>
+          <ul>
+            <li><a href="/api/public/connector">List API</a></li>
+            <li><code>GET /api/public/connector/{id}</code></li>
+            <li><code>Filters: country, connectorFunction, deploymentModel, eudi, vcFormat, orgId, ...</code></li>
+            <li><span class="text-muted">Prepared. Returns 503 until FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN is set, after the Explorer page is public.</span></li>
+            <li><a href="/api/public/connector-api-docs">OpenAPI JSON</a></li>
+            <li><a href="/swagger-connector.html">Swagger UI</a></li>
+          </ul>
+        </article>
       </div>
 
       <h3 class="api-subsection-title">Planned</h3>
@@ -241,7 +252,7 @@
         </p>
         <ul>
           <li><code>POST /api/mcp</code> <span class="text-muted">(Streamable HTTP)</span></li>
-          <li>Tools: <code>search_wallets</code>, <code>search_credential_types</code>, <code>search_organizations</code>, <code>search_issuers</code>, <code>search_relying_parties</code>, <code>search_use_cases</code> (+ <code>get_*</code>)</li>
+          <li>Tools: <code>search_wallets</code>, <code>search_credential_types</code>, <code>search_organizations</code>, <code>search_issuers</code>, <code>search_relying_parties</code>, <code>search_use_cases</code> (+ <code>get_*</code>). <code>search_connectors</code> / <code>get_connector</code> register when the connector origin is set.</li>
           <li><a href="/api/public/catalogs">Discover endpoint in /api/public/catalogs</a></li>
         </ul>
       </article>

@@ -76,7 +76,7 @@ async function searchOne(
 export function registerGenericTools(server: ToolServer): void {
   server.tool(
     "search",
-    "Search across all FIDES catalogs (wallets, credential types, " +
+    "Search across all FIDES catalogs (wallets, wallet connectors, credential types, " +
       "organizations, issuers) with a free-text query. Returns a list of " +
       "results with ids and canonical URLs; use the `fetch` tool with a result " +
       "id to retrieve full details.",

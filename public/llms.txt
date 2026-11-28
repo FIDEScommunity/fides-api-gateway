@@ -19,7 +19,7 @@ The catalog-discovery response is the authoritative list of configured catalogs 
 - Transport: Streamable HTTP
 - Authentication: none; the service exposes public, read-only catalog data
 
-The MCP server exposes compact, paginated search results and detailed lookup tools. Tool annotations mark operations as read-only, non-destructive, and idempotent. Available capabilities include wallets, credential types, organizations, issuers, relying parties, real-world use cases, terminology, and public FIDES site content.
+The MCP server exposes compact, paginated search results and detailed lookup tools. Tool annotations mark operations as read-only, non-destructive, and idempotent. Available capabilities include wallets, credential types, organizations, issuers, relying parties, real-world use cases, terminology, and public FIDES site content. Wallet connector tools (`search_connectors`, `get_connector`) are included once `FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN` is set.
 
 ## REST catalogs
 
@@ -29,6 +29,7 @@ The MCP server exposes compact, paginated search results and detailed lookup too
 - [Wallets](https://api.fides.community/api/public/wallet)
 - [Relying parties](https://api.fides.community/api/public/rp)
 - [Use cases](https://api.fides.community/api/public/usecase)
+- [Wallet connectors](https://api.fides.community/api/public/connector) (not configured until the Explorer page is public)
 
 ## TS11 catalogue of attestations
 

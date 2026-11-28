@@ -97,6 +97,7 @@ export const EXPLORER_PATHS = {
   rp: "/ecosystem-explorer/relying-party-catalog/",
   usecase: "/use-cases/",
   organization: "/organizations/",
+  connector: "/ecosystem-explorer/wallet-connectors/",
 } as const;
 
 function explorerDeepLink(path: string, param: string, id: string): string {
@@ -130,6 +131,11 @@ export function useCaseExplorerUrl(id: string): string {
 
 export function organizationExplorerUrl(id: string): string {
   return explorerDeepLink(EXPLORER_PATHS.organization, "org", id);
+}
+
+/** Human Explorer deep link for a wallet connector. The page is the go-live gate. */
+export function connectorExplorerUrl(id: string): string {
+  return explorerDeepLink(EXPLORER_PATHS.connector, "connector", id);
 }
 
 /** Resolve and validate an upstream origin from its env var name. */
@@ -214,6 +220,7 @@ const INTERNAL_RECORD_FIELDS = new Set<string>([
   "ingestedAt",
   "source",
   "sourceUrl",
+  "sourcePath",
   "catalogUrl",
 ]);
 
@@ -297,7 +304,8 @@ export type CatalogType =
   | "organization"
   | "issuer"
   | "rp"
-  | "usecase";
+  | "usecase"
+  | "connector";
 
 export interface CatalogDef {
   type: CatalogType;
@@ -345,6 +353,20 @@ export const CATALOGS: Record<CatalogType, CatalogDef> = {
     explorerUrlOf: (w) => walletExplorerUrl(str(w.id), str(w.type)),
     titleOf: (w) => str(w.name) || str(w.id) || "Wallet",
     rawIdOf: (w) => `${str(w.orgId)}::${str(w.id)}`,
+  },
+  connector: {
+    type: "connector",
+    originEnv: "FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN",
+    listPath: "/api/public/connector",
+    searchPathAndQuery: (q, size) =>
+      `/api/public/connector?search=${encodeURIComponent(q)}&size=${size}`,
+    detailPathAndQuery: (rawId) =>
+      `/api/public/connector/${encodeURIComponent(rawId)}`,
+    gatewayDetailUrl: (rawId) =>
+      gatewayUrl(`/api/public/connector/${encodeURIComponent(rawId)}`),
+    explorerUrlOf: (c) => connectorExplorerUrl(str(c.id)),
+    titleOf: (c) => str(c.name) || str(c.id) || "Wallet connector",
+    rawIdOf: (c) => str(c.id),
   },
   credential: {
     type: "credential",

@@ -69,6 +69,12 @@
     },
     "/api/public/usecase/{id}": {
       "$ref": "https://api.fides.community/api/public/usecase-api-docs#/paths/~1usecase~1{id}"
+    },
+    "/api/public/connector": {
+      "$ref": "https://api.fides.community/api/public/connector-api-docs#/paths/~1connector"
+    },
+    "/api/public/connector/{id}": {
+      "$ref": "https://api.fides.community/api/public/connector-api-docs#/paths/~1connector~1{id}"
     }
   }
 }

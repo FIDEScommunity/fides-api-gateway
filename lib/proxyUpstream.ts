@@ -40,6 +40,7 @@ const CATALOG_BY_SEGMENT: Record<string, string> = {
   issuer: "issuer",
   rp: "rp",
   usecase: "usecase",
+  connector: "connector",
 };
 
 /**

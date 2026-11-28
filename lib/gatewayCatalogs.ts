@@ -17,7 +17,8 @@ export type GatewayCatalogId =
   | "issuer"
   | "wallet"
   | "rp"
-  | "usecase";
+  | "usecase"
+  | "connector";
 
 /**
  * Single server-wide MCP (Model Context Protocol) endpoint for the FIDES
@@ -88,6 +89,17 @@ export const GATEWAY_CATALOG_ROUTES: readonly GatewayCatalogRoute[] = [
     detailPathPattern: "/api/public/usecase/{id}",
     openApiPath: "/api/public/usecase-api-docs",
     swaggerPath: "/swagger-usecase.html",
+  },
+  {
+    // Leave FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN unset until the Explorer page
+    // https://fides.community/ecosystem-explorer/wallet-connectors/ is public.
+    // Unset means this route is listed as not configured and the proxy returns 503.
+    id: "connector",
+    originEnv: "FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN",
+    listPath: "/api/public/connector",
+    detailPathPattern: "/api/public/connector/{id}",
+    openApiPath: "/api/public/connector-api-docs",
+    swaggerPath: "/swagger-connector.html",
   },
 ] as const;
 

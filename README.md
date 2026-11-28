@@ -101,7 +101,10 @@ other MCP clients. It covers **all configured catalogs**; see
   (`catalogClient.ts` + `*Tools.ts`, aggregated by `catalogTools.ts`).
 - **Catalog tools:** `search_wallets`/`get_wallet`,
   `search_credential_types`/`get_credential_type`,
-  `search_organizations`/`get_organization`, `search_issuers`/`get_issuer`.
+  `search_organizations`/`get_organization`, `search_issuers`/`get_issuer`,
+  `search_relying_parties`/`get_relying_party`, `search_use_cases`/`get_use_case`.
+  `search_connectors`/`get_connector` register only when
+  `FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN` is set.
 - **Generic tools:** `search` (federated across all catalogs) and `fetch`
   (retrieve a record by result id) — the shapes ChatGPT uses for connectors /
   Deep Research, returning canonical URLs for citations.
@@ -234,6 +237,7 @@ If `api.fides.community` is currently assigned to the credential project, that d
    | `FIDES_ORGANIZATION_CATALOG_ORIGIN` | `https://fides-organization-catalog.vercel.app` |
    | `FIDES_ISSUER_CATALOG_ORIGIN` | `https://fides-issuer-catalog.vercel.app` |
    | `FIDES_WALLET_CATALOG_ORIGIN` | `https://fides-wallet-catalog.vercel.app` |
+   | `FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN` | leave unset until the Explorer wallet-connector page is public |
 
    See `.env.example` for the full list. Omit an origin if you do not want that catalog on this gateway yet.
 
