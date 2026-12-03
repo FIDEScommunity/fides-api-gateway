@@ -237,7 +237,7 @@ If `api.fides.community` is currently assigned to the credential project, that d
    | `FIDES_ORGANIZATION_CATALOG_ORIGIN` | `https://fides-organization-catalog.vercel.app` |
    | `FIDES_ISSUER_CATALOG_ORIGIN` | `https://fides-issuer-catalog.vercel.app` |
    | `FIDES_WALLET_CATALOG_ORIGIN` | `https://fides-wallet-catalog.vercel.app` |
-   | `FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN` | leave unset until the Explorer wallet-connector page is public |
+   | `FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN` | `https://fides-wallet-connector-catalog.vercel.app` |
 
    See `.env.example` for the full list. Omit an origin if you do not want that catalog on this gateway yet.
 

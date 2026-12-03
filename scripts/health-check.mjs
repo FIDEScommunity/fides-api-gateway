@@ -33,6 +33,8 @@ const EXPECTED_TOOLS = [
   "fetch",
   "search_wallets",
   "get_wallet",
+  "search_connectors",
+  "get_connector",
   "search_credential_types",
   "get_credential_type",
   "search_organizations",
@@ -48,9 +50,9 @@ const EXPECTED_TOOLS = [
   "read_site_page",
 ];
 
-// search_connectors and get_connector are implemented but stay off this list
-// while FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN is unset (the tools are not
-// registered). Add both names here in the same deploy that sets the origin.
+// search_connectors and get_connector are only registered when
+// FIDES_WALLET_CONNECTOR_CATALOG_ORIGIN is set, so this check expects the
+// origin to be configured on the gateway under test.
 
 /**
  * Internal metadata that must never reach a client. Kept in sync with
