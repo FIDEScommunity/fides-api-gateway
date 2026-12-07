@@ -48,7 +48,7 @@ const searchSchema: Record<string, z.ZodTypeAny> = {
 const fetchSchema: Record<string, z.ZodTypeAny> = {
   id: z
     .string()
-    .describe("A result id returned by search, e.g. 'wallet:org:animo::paradym'"),
+    .describe("A result id returned by search, e.g. 'wallet:org:animo::paradym-wallet'"),
 };
 
 async function searchOne(
