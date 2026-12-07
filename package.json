@@ -14,7 +14,10 @@
     "test:discovery": "npx tsx --test api/discovery.test.ts",
     "test:mcp-analytics": "npx tsx --test lib/mcpAnalytics.test.ts",
     "test:connector-tools": "npx tsx --test lib/connectorTools.test.ts",
-    "test": "npm run test:chat-guards && npm run test:mcp-analytics && npm run test:chat-agent && npm run test:site-tools && npm run test:discovery && npm run test:connector-tools",
+    "test:vocabulary": "npx tsx --test lib/vocabularyTools.test.ts",
+    "test:catalog-client": "npx tsx --test lib/catalogClient.test.ts",
+    "test:mcp-tools": "npx tsx --test lib/mcpToolMetadata.test.ts",
+    "test": "npm run test:chat-guards && npm run test:mcp-analytics && npm run test:chat-agent && npm run test:site-tools && npm run test:discovery && npm run test:connector-tools && npm run test:vocabulary && npm run test:catalog-client && npm run test:mcp-tools",
     "health-check": "node scripts/health-check.mjs"
   },
   "devDependencies": {

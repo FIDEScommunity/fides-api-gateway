@@ -42,7 +42,6 @@ interface GlossaryTerm {
   key?: string;
   /** Human-readable display name. */
   name: string;
-  type?: string;
   description?: string;
   /** External specification reference (not a FIDES citation). */
   url?: string;
@@ -101,7 +100,6 @@ function normalizeGlossary(raw: unknown): Glossary | null {
       id,
       key: typeof t.key === "string" ? t.key.trim() : undefined,
       name,
-      type: typeof t.type === "string" && t.type.trim() ? t.type.trim() : undefined,
       description:
         typeof t.description === "string" ? t.description : undefined,
       url: typeof t.url === "string" && t.url.trim() ? t.url.trim() : undefined,
@@ -226,8 +224,9 @@ const explainSchema: Record<string, z.ZodTypeAny> = {
     .optional()
     .describe(
       "Optional list of specific terms to define (case-insensitive), e.g. " +
-        "['proximity', 'SD-JWT-VC', 'OpenID4VP']. Omit to list all term names " +
-        "without definitions, then request specific terms to get definitions.",
+        "['proximity', 'SD-JWT-VC', 'OpenID4VP']. Omit to return the full " +
+        "FIDES glossary (useful for questions like 'which credential formats " +
+        "exist?').",
     ),
 };
 
@@ -238,8 +237,8 @@ export function registerVocabularyTools(server: ToolServer): void {
       "across the catalogs and filters (credential formats such as SD-JWT-VC " +
       "and mDL/mDoc, interaction modes such as proximity and remote, " +
       "interoperability profiles, issuance/presentation protocols, DID " +
-      "methods, key storage, etc.). Call with no arguments to list all glossary " +
-      "term names without definitions, then pass specific `terms` to get their definitions. Each " +
+      "methods, key storage, etc.). Call with no arguments to retrieve the " +
+      "complete glossary, or pass specific `terms` to define just those. Each " +
       "definition includes a `detailUrl` to its entry on the FIDES glossary " +
       "page — cite that as the source. Use this for conceptual questions like " +
       "'what is the proximity flow?' or 'which credential formats are there?'.",
@@ -259,11 +258,19 @@ export function registerVocabularyTools(server: ToolServer): void {
         ? args.terms.filter((t) => typeof t === "string" && t.trim())
         : [];
 
-      // List compact names; specific lookups return full citable definitions.
+      // No specific terms requested -> return the full glossary. We omit the
+      // per-term `detailUrl` here so a "list everything" question does not
+      // flood the answer with hundreds of source cards; specific lookups below
+      // still carry the citable deep link.
       if (requested.length === 0) {
         const all = glossary.terms.map((term) => ({
           term: term.name,
-          ...(term.type ? { type: term.type } : {}),
+          ...(term.description ? { description: term.description } : {}),
+          glossaryUrl: detailUrlFor(term),
+          ...(term.url ? { specUrl: term.url } : {}),
+          ...(term.aliases && term.aliases.length
+            ? { aliases: term.aliases }
+            : {}),
         }));
         return jsonContent({
           version: glossary.version,
