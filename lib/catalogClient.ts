@@ -181,13 +181,13 @@ export async function upstreamGet(
     // Per-upstream timing so we can see catalog cold starts / slow responses.
     console.log(
       `[fides-timing] upstream ${Math.round(performance.now() - started)}ms ` +
-        `status=${res.status} ${originEnv} ${pq}`,
+        `status=${res.status} ${originEnv}`,
     );
     return { ok: res.ok, status: res.status, data };
   } catch (e) {
     console.log(
       `[fides-timing] upstream ${Math.round(performance.now() - started)}ms ` +
-        `FAILED ${originEnv} ${pq}`,
+        `FAILED ${originEnv}`,
     );
     return {
       ok: false,
