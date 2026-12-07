@@ -147,7 +147,7 @@ const searchSchema: Record<string, z.ZodTypeAny> = {
 const getSchema: Record<string, z.ZodTypeAny> = {
   id: z
     .string()
-    .describe("Credential catalog id, e.g. 'cred:eu:pid-vc-sd-jwt:sd-jwt-vc'"),
+    .describe("Credential catalog id, e.g. 'cred:eu:pid'"),
 };
 
 export function registerCredentialTools(server: ToolServer): void {

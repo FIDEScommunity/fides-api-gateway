@@ -99,7 +99,7 @@ const searchSchema: Record<string, z.ZodTypeAny> = {
     .optional()
     .describe(
       "Issuer issues this FIDES credential catalog id, e.g. " +
-        "'cred:eu:pid-vc-sd-jwt:sd-jwt-vc'",
+        "'cred:eu:pid'",
     ),
   subjectType: z
     .string()
