@@ -155,9 +155,10 @@ export function registerCredentialTools(server: ToolServer): void {
     "search_credential_types",
     "Search the FIDES credential catalog for credential type definitions " +
       "(schema, VC format, subject kind, authority, sectors, ecosystems, " +
-      "themes). Note: this returns credential definitions only, not issuers — " +
-      "use search_issuers for who issues a credential. Returns a compact, " +
-      "paginated list with canonical detail URLs.",
+      "themes). There is no free-text search parameter; use tags or authority " +
+      "for a partial text match. This returns credential definitions only, not " +
+      "issuers — use search_issuers for who issues a credential. Returns a " +
+      "compact, paginated list with canonical detail URLs.",
     searchSchema,
     readOnlyTool("Search credential types"),
     async (rawArgs) => {

@@ -17,7 +17,8 @@
     "test:vocabulary": "npx tsx --test lib/vocabularyTools.test.ts",
     "test:catalog-client": "npx tsx --test lib/catalogClient.test.ts",
     "test:mcp-tools": "npx tsx --test lib/mcpToolMetadata.test.ts",
-    "test": "npm run test:chat-guards && npm run test:mcp-analytics && npm run test:chat-agent && npm run test:site-tools && npm run test:discovery && npm run test:connector-tools && npm run test:vocabulary && npm run test:catalog-client && npm run test:mcp-tools",
+    "test:strict-inputs": "npx tsx --test lib/strictToolInputs.test.ts",
+    "test": "npm run test:chat-guards && npm run test:mcp-analytics && npm run test:chat-agent && npm run test:site-tools && npm run test:discovery && npm run test:connector-tools && npm run test:vocabulary && npm run test:catalog-client && npm run test:mcp-tools && npm run test:strict-inputs",
     "health-check": "node scripts/health-check.mjs"
   },
   "devDependencies": {
