@@ -12,7 +12,7 @@
  * minimal `ToolServer` surface below and type each tool's arguments explicitly.
  */
 
-import type { z } from "zod";
+import { z } from "zod";
 
 export interface ToolResult {
   content: { type: "text"; text: string }[];
@@ -47,6 +47,67 @@ export const READ_ONLY_TOOL: ToolAnnotations = {
 /** Build read-only annotations with a human-friendly title. */
 export function readOnlyTool(title: string): ToolAnnotations {
   return { ...READ_ONLY_TOOL, title };
+}
+
+// `z.object` is generic over the literal shape. Inferring it here makes `tsc`
+// instantiate types so deeply that it errors (TS2589), the same limit noted above.
+const makeObject = z.object as unknown as (
+  shape: Record<string, z.ZodTypeAny>,
+) => z.ZodObject<z.ZodRawShape>;
+
+/**
+ * Object schema that rejects keys the tool does not declare.
+ *
+ * The MCP SDK wraps a raw zod shape in `z.object()`, and that object strips
+ * unknown keys. A call such as `search_credential_types { search: "PID" }`
+ * would then run with no filter and return the whole catalog. Passing this
+ * strict object through unchanged makes that call a validation error instead.
+ */
+export function strictInputObject(
+  shape: Record<string, z.ZodTypeAny>,
+): z.ZodTypeAny {
+  return makeObject(shape).strict();
+}
+
+/**
+ * The positional `server.tool()` only treats a raw zod shape as an input
+ * schema. A finished object is read as annotations, so the callback never
+ * runs. `registerTool` keeps an already-built schema and validates calls
+ * with it.
+ */
+type StrictRegisterServer = {
+  registerTool(
+    name: string,
+    config: {
+      title?: string;
+      description?: string;
+      inputSchema?: z.ZodTypeAny;
+      annotations?: ToolAnnotations;
+    },
+    cb: (args: Record<string, unknown>) => ToolResult | Promise<ToolResult>,
+  ): void;
+};
+
+/**
+ * Register every tool with a strict input object. Use this only around the
+ * real MCP server. Catalog unit tests still call the raw `tool()` surface.
+ */
+export function withStrictToolInputs(server: ToolServer): ToolServer {
+  const mcp = server as unknown as StrictRegisterServer;
+  return {
+    tool(name, description, paramsSchema, annotations, cb) {
+      mcp.registerTool(
+        name,
+        {
+          title: annotations.title,
+          description,
+          inputSchema: strictInputObject(paramsSchema),
+          annotations,
+        },
+        cb,
+      );
+    },
+  };
 }
 
 /** Minimal MCP server surface we depend on (avoids the SDK's heavy generics). */

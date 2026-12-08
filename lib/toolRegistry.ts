@@ -13,7 +13,12 @@
 
 import { z } from "zod";
 import { zodToJsonSchema } from "zod-to-json-schema";
-import type { ToolResult, ToolServer } from "./catalogClient";
+import {
+  errorContent,
+  strictInputObject,
+  type ToolResult,
+  type ToolServer,
+} from "./catalogClient";
 import { registerAllTools } from "./catalogTools";
 
 export interface RegisteredTool {
@@ -21,6 +26,8 @@ export interface RegisteredTool {
   description: string;
   /** JSON-Schema for the tool parameters, suitable for LLM function calling. */
   parameters: Record<string, unknown>;
+  /** Strict zod object. Unknown keys are rejected instead of ignored. */
+  input: z.ZodTypeAny;
   handler: (
     args: Record<string, unknown>,
   ) => ToolResult | Promise<ToolResult>;
@@ -33,14 +40,7 @@ export interface ToolRegistry {
   call(name: string, args: Record<string, unknown>): Promise<ToolResult>;
 }
 
-// Cast `z.object` to a shallow signature. The real overload infers the literal
-// shape, which makes `tsc` instantiate types so deeply it runs out of memory
-// (the same TS2589 issue documented in catalogClient.ts).
-const makeObject = z.object as unknown as (
-  shape: Record<string, z.ZodTypeAny>,
-) => z.ZodTypeAny;
-
-// `zodToJsonSchema` is also generic over the schema type; inferring it against
+// `zodToJsonSchema` is generic over the schema type; inferring it against
 // our wide object schema re-triggers the deep instantiation, so call it through
 // a loose signature too.
 const toJson = zodToJsonSchema as unknown as (
@@ -48,12 +48,9 @@ const toJson = zodToJsonSchema as unknown as (
   options?: unknown,
 ) => Record<string, unknown>;
 
-function toJsonSchema(
-  shape: Record<string, z.ZodTypeAny>,
-): Record<string, unknown> {
-  // Wrap the raw zod shape into an object schema, then inline all refs so the
-  // result is a single self-contained JSON-Schema object the LLM can consume.
-  const schema = toJson(makeObject(shape), {
+function toJsonSchema(input: z.ZodTypeAny): Record<string, unknown> {
+  // Inline all refs so the result is one self-contained JSON-Schema object.
+  const schema = toJson(input, {
     $refStrategy: "none",
     target: "jsonSchema7",
   });
@@ -70,10 +67,12 @@ export function buildToolRegistry(): ToolRegistry {
     // Annotations are MCP-client hints; the chat function-calling layer does not
     // need them, so we accept and ignore the 4th argument.
     tool: (name, description, paramsSchema, _annotations, cb) => {
+      const input = strictInputObject(paramsSchema);
       tools.set(name, {
         name,
         description,
-        parameters: toJsonSchema(paramsSchema),
+        parameters: toJsonSchema(input),
+        input,
         handler: cb,
       });
     },
@@ -87,17 +86,16 @@ export function buildToolRegistry(): ToolRegistry {
     call: async (name, args) => {
       const tool = tools.get(name);
       if (!tool) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify({ error: `Unknown tool: ${name}` }),
-            },
-          ],
-          isError: true,
-        };
+        return errorContent({ error: `Unknown tool: ${name}` });
       }
-      return tool.handler(args ?? {});
+      const parsed = tool.input.safeParse(args ?? {});
+      if (!parsed.success) {
+        return errorContent({
+          error: "Invalid parameters",
+          details: parsed.error.issues.map((issue) => issue.message),
+        });
+      }
+      return tool.handler(parsed.data as Record<string, unknown>);
     },
   };
 }

@@ -16,6 +16,7 @@
  */
 
 import { createMcpHandler } from "mcp-handler";
+import { withStrictToolInputs } from "../lib/catalogClient";
 import { registerAllTools } from "../lib/catalogTools";
 import { withMcpGuards } from "../lib/mcpGuards";
 
@@ -26,7 +27,9 @@ const mcpHandler = createMcpHandler(
     // Cast through `unknown` so tsc does not compare the SDK's heavy McpServer
     // generics against our minimal ToolServer surface (avoids TS2589 / OOM).
     registerAllTools(
-      server as unknown as Parameters<typeof registerAllTools>[0],
+      withStrictToolInputs(
+        server as unknown as Parameters<typeof registerAllTools>[0],
+      ),
     );
   },
   {
